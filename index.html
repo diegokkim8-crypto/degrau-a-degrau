@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003641">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Degrau a Degrau">
+<title>Degrau a Degrau</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0b1f24);--card:light-dark(#fff,#12303a);--ink:light-dark(#0d2a31,#e8f3f1);--mute:light-dark(#5b7177,#9fb8bd);--line:light-dark(#dbe5e3,#24454f);--tq:#00A091;--gr:#7DB61C;--li:#C9D200;--deep:#003641;--err:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Asap,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.1;margin:0}
+[hidden]{display:none!important}
+button{font:inherit}
+.apptop{background:var(--deep);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.phone{max-width:460px;margin:0 auto;display:grid;gap:16px;padding:20px 16px 32px}
+.scan{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px;border-radius:24px;background:var(--tq);color:#fff;cursor:pointer;text-align:center;font-weight:800;font-size:26px;border:0;width:100%;box-shadow:0 10px 0 #007a6f}
+.scan:active{transform:translateY(4px);box-shadow:0 6px 0 #007a6f}
+.scan:focus-visible{outline:3px solid var(--li);outline-offset:3px}
+.msg{min-height:24px;font-weight:600;text-align:center;margin:0}.msg.err{color:var(--err)}
+.ticket{background:var(--card);border:2px solid var(--gr);border-radius:20px;padding:20px;text-align:center}
+.ticket h2{color:var(--gr);font-size:24px}
+.trow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.trow div{background:var(--bg);border-radius:12px;padding:10px 6px}
+.trow b{display:block;font-size:clamp(18px,5.5vw,24px);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.tile b{display:block;font-size:clamp(20px,6vw,28px);color:var(--tq);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.pill{background:var(--li);color:var(--deep);font-weight:700;border-radius:999px;padding:2px 12px;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:14px}
+.cam{position:fixed;inset:0;background:#000;z-index:10;display:grid;grid-template-rows:1fr auto}
+.cam .view{position:relative;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.cam .frame i{width:min(72vw,320px);aspect-ratio:1;border:4px solid #C9D200;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+.cam .bar{padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;background:#000;color:#fff;text-align:center}
+.cam .bar button{min-height:48px;border-radius:12px;border:2px solid #555;background:transparent;color:#fff;font-weight:700}
+#foto{position:absolute;opacity:0;width:1px;height:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="apptop"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36h8v-8h8v-8h8v-8h8V4" fill="none" stroke="#C9D200" stroke-width="4" stroke-linejoin="round"/></svg>Degrau a Degrau</div>
+<main class="phone">
+  <button class="scan" id="abrir">
+    <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="4"><path d="M4 16V4h12M40 4h12v12M52 40v12H40M16 52H4V40"/><rect x="16" y="16" width="24" height="24" rx="3"/></svg>
+    Ler QR Code
+    <span style="font-weight:400;font-size:15px;opacity:.9">Aponte a câmera para o QR Code do tablet</span>
+  </button>
+  <input type="file" id="foto" accept="image/*" capture="environment" aria-label="Fotografar o QR Code">
+  <p id="msg" class="msg" role="status"></p>
+  <div class="ticket" id="ticket" hidden aria-live="polite">
+    <svg width="56" height="56" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#7DB61C"/><path d="M22 37l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Check-in registrado!</h2>
+    <p class="mute" style="margin:4px 0 0" id="tkWho"></p>
+    <div class="trow"><div><span class="small mute">Andar</span><b id="tkA"></b></div><div><span class="small mute">Data</span><b id="tkD"></b></div><div><span class="small mute">Hora</span><b id="tkH"></b></div></div>
+    <p style="font-weight:800;color:var(--tq);margin:12px 0 0">+20 degraus</p>
+  </div>
+  <section id="stats" hidden style="display:grid;gap:16px">
+    <div class="tiles">
+      <div class="tile"><b id="sDay">0</b><span class="small mute">degraus hoje</span></div>
+      <div class="tile"><b id="sMonth">0</b><span class="small mute">no mês</span></div>
+      <div class="tile"><b id="sYear">0</b><span class="small mute">no ano</span></div>
+    </div>
+    <section class="card"><h3>Meus check-ins</h3><ul class="hist" id="hist"></ul></section>
+  </section>
+  <p class="mute small" style="text-align:center;margin:0" id="hint">Faça o check-in no tablet do andar e leia aqui o QR Code que aparecer. Não precisa de login nem de internet.</p>
+  <details class="small mute"><summary style="cursor:pointer;min-height:44px">Como instalar o app no celular</summary>
+    <p style="margin:4px 0">Android (Chrome): menu ⋮ → Instalar app ou Adicionar à tela inicial.</p>
+    <p style="margin:4px 0">iPhone (Safari): botão Compartilhar → Adicionar à Tela de Início.</p>
+    <p style="margin:4px 0">Depois de aberto uma vez, o app funciona sem internet. Os comprovantes ficam guardados neste celular; o registro oficial fica no sistema do tablet.</p>
+  </details>
+</main>
+
+<div class="cam" id="cam" hidden>
+  <div class="view"><video id="video" playsinline muted autoplay></video><div class="frame"><i></i></div></div>
+  <div class="bar"><span>Enquadre o QR Code do tablet</span><button id="fechar">Cancelar</button></div>
+</div>
+
+<script src="jsQR.js"></script>
+<script>
+{
+const DEG=20;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('pt-BR');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const br=s=>s.split('-').reverse().join('/');
+const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
+let hist=[];try{hist=JSON.parse(localStorage.getItem('ddg-comprovantes')||'[]');if(!Array.isArray(hist))hist=[]}catch(e){hist=[]}
+const save=()=>{try{localStorage.setItem('ddg-comprovantes',JSON.stringify(hist.slice(0,500)))}catch(e){}};
+
+function render(){if(!hist.length){$('stats').hidden=true;return}
+  $('stats').hidden=false;$('hint').hidden=true;
+  const d=today(),mo=d.slice(0,7),y=d.slice(0,4);
+  $('sDay').textContent=fmt(hist.filter(c=>c.dia===d).length*DEG);
+  $('sMonth').textContent=fmt(hist.filter(c=>c.dia.startsWith(mo)).length*DEG);
+  $('sYear').textContent=fmt(hist.filter(c=>c.dia.startsWith(y)).length*DEG);
+  $('hist').innerHTML=hist.slice(0,30).map(c=>`<li><span>${esc(br(c.dia).slice(0,5))} · ${esc(c.hora)} · mat. ${esc(c.m)}</span><span class="pill">${esc(c.andar)}º andar</span></li>`).join('');}
+render();
+
+/* QR do tablet: …#ck-matricula-andar-AAAAMMDD-HHMM-ts (aceita também o formato antigo DDG1|…) */
+function parse(txt){const s=String(txt||'');let m=s.match(/ck-([0-9A-Za-z]{1,12})-([1-6])-(\d{8})-(\d{4})-(\d+)/);
+  if(m)return {m:m[1],andar:+m[2],dia:m[3].slice(0,4)+'-'+m[3].slice(4,6)+'-'+m[3].slice(6),hora:m[4].slice(0,2)+':'+m[4].slice(2),ts:+m[5]};
+  const p=s.split('|');if(p.length===6&&p[0]==='DDG1'&&/^\d{4}-\d{2}-\d{2}$/.test(p[3])&&/^\d{2}:\d{2}$/.test(p[4]))
+    return {m:String(p[1]).replace(/[^0-9A-Za-z]/g,'').slice(0,12),andar:Math.max(1,Math.min(6,parseInt(p[2],10)||1)),dia:p[3],hora:p[4],ts:+p[5]||0};
+  return null}
+function guardar(c){const dup=hist.some(x=>x.ts===c.ts&&x.m===c.m);if(!dup){hist.unshift(c);save()}
+  $('tkWho').textContent='Matrícula '+c.m;$('tkA').textContent=c.andar+'º';$('tkD').textContent=br(c.dia).slice(0,5);$('tkH').textContent=c.hora;
+  $('ticket').hidden=false;msg(dup?'Este comprovante já estava salvo.':'');render();$('ticket').scrollIntoView({behavior:'smooth',block:'center'})}
+function lido(txt){const c=parse(txt);if(!c)return msg('Este QR Code não é do Desafio Degrau a Degrau.',true);if(navigator.vibrate)navigator.vibrate(80);guardar(c)}
+
+/* câmera ao vivo: lê na hora */
+let stream=null,det=null,busy=false;
+try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['qr_code']})}catch(e){det=null}
+const video=$('video'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+async function abrir(){msg('');$('ticket').hidden=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('foto').click();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){msg('Libere a câmera para o app nas configurações do navegador. Enquanto isso, tire uma foto do QR Code.',true);$('foto').click();return}
+  video.srcObject=stream;$('cam').hidden=false;try{await video.play()}catch(e){}
+  requestAnimationFrame(loop)}
+function fechar(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true}
+async function loop(){if(!stream)return;
+  if(!busy&&video.readyState>=2&&video.videoWidth){busy=true;let txt=null;
+    try{if(det){const r=await det.detect(video);if(r&&r[0])txt=r[0].rawValue}}catch(e){det=null}
+    if(!txt){const k=Math.min(1,720/video.videoWidth);cv.width=Math.round(video.videoWidth*k);cv.height=Math.round(video.videoHeight*k);
+      cx.drawImage(video,0,0,cv.width,cv.height);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'dontInvert'});if(r)txt=r.data}
+    busy=false;if(txt&&parse(txt)){fechar();lido(txt);return}}
+  requestAnimationFrame(loop)}
+$('abrir').addEventListener('click',abrir);$('fechar').addEventListener('click',fechar);
+
+/* alternativa: foto */
+$('foto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Lendo o QR Code…');
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=async()=>{let txt=null;try{if(det){const r=await det.detect(img);if(r&&r[0])txt=r[0].rawValue}}catch(e){}
+    if(!txt){const W=img.naturalWidth,H=img.naturalHeight;for(const max of [1000,700,1500]){const k=Math.min(1,max/Math.max(W,H));cv.width=Math.round(W*k);cv.height=Math.round(H*k);cx.drawImage(img,0,0,cv.width,cv.height);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});if(r){txt=r.data;break}}}
+    URL.revokeObjectURL(url);txt?lido(txt):msg('Não encontrei um QR Code na foto. Tente de novo.',true)};
+  img.src=url});
+
+/* QR lido pela câmera normal do celular abre o app já com o comprovante */
+function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('ck-'))return;const c=parse(h);if(c){guardar(c);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+fromHash();addEventListener('hashchange',fromHash);
+
+/* funciona sem internet depois do primeiro acesso */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
