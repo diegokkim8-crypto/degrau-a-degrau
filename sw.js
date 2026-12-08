@@ -1,6 +1,6 @@
 // Guarda o app no celular para funcionar sem internet.
-const CACHE = 'degrau-v2';
-const FILES = ['./', './index.html', './jsQR.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'degrau-v3';
+const FILES = ['./', './index.html', './jsQR.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

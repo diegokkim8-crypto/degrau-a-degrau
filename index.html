@@ -18,7 +18,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Asap,"Segoe U
 h1,h2,h3{line-height:1.1;margin:0}
 [hidden]{display:none!important}
 button{font:inherit}
-.apptop{background:var(--deep);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.apptop{background:#fff;color:#003641;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:16px;border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#00A091,#7DB61C 60%,#C9D200) 1;box-shadow:0 2px 12px rgba(0,54,65,.08)}
+.apptop img{height:28px;width:auto;max-width:62vw}
+.apt{font-size:14px;color:#00A091;white-space:nowrap}
 .phone{max-width:460px;margin:0 auto;display:grid;gap:16px;padding:20px 16px 32px}
 .scan{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px;border-radius:24px;background:var(--tq);color:#fff;cursor:pointer;text-align:center;font-weight:800;font-size:26px;border:0;width:100%;box-shadow:0 10px 0 #007a6f}
 .scan:active{transform:translateY(4px);box-shadow:0 6px 0 #007a6f}
@@ -50,7 +52,7 @@ button{font:inherit}
 </style>
 </head>
 <body>
-<div class="apptop"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 36h8v-8h8v-8h8v-8h8V4" fill="none" stroke="#C9D200" stroke-width="4" stroke-linejoin="round"/></svg>Degrau a Degrau</div>
+<div class="apptop"><img src="logo.png" alt="Sicoob Credicopa" width="210" height="28"><span class="apt">Degrau a Degrau</span></div>
 <main class="phone">
   <button class="scan" id="abrir">
     <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="#fff" stroke-width="4"><path d="M4 16V4h12M40 4h12v12M52 40v12H40M16 52H4V40"/><rect x="16" y="16" width="24" height="24" rx="3"/></svg>
@@ -64,7 +66,7 @@ button{font:inherit}
     <h2>Check-in registrado!</h2>
     <p class="mute" style="margin:4px 0 0" id="tkWho"></p>
     <div class="trow"><div><span class="small mute">Andar</span><b id="tkA"></b></div><div><span class="small mute">Data</span><b id="tkD"></b></div><div><span class="small mute">Hora</span><b id="tkH"></b></div></div>
-    <p style="font-weight:800;color:var(--tq);margin:12px 0 0">+20 degraus</p>
+    <p style="font-weight:800;color:var(--tq);margin:12px 0 0" id="tkP">+10 degraus</p>
   </div>
   <section id="stats" hidden style="display:grid;gap:16px">
     <div class="tiles">
@@ -90,7 +92,7 @@ button{font:inherit}
 <script src="jsQR.js"></script>
 <script>
 {
-const DEG=20;
+const DEGS={1:12,2:10,3:10,4:10,5:10,6:10}, dg=c=>DEGS[c.andar]||0, soma=l=>l.reduce((t,c)=>t+dg(c),0);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('pt-BR');
@@ -104,9 +106,9 @@ const save=()=>{try{localStorage.setItem('ddg-comprovantes',JSON.stringify(hist.
 function render(){if(!hist.length){$('stats').hidden=true;return}
   $('stats').hidden=false;$('hint').hidden=true;
   const d=today(),mo=d.slice(0,7),y=d.slice(0,4);
-  $('sDay').textContent=fmt(hist.filter(c=>c.dia===d).length*DEG);
-  $('sMonth').textContent=fmt(hist.filter(c=>c.dia.startsWith(mo)).length*DEG);
-  $('sYear').textContent=fmt(hist.filter(c=>c.dia.startsWith(y)).length*DEG);
+  $('sDay').textContent=fmt(soma(hist.filter(c=>c.dia===d)));
+  $('sMonth').textContent=fmt(soma(hist.filter(c=>c.dia.startsWith(mo))));
+  $('sYear').textContent=fmt(soma(hist.filter(c=>c.dia.startsWith(y))));
   $('hist').innerHTML=hist.slice(0,30).map(c=>`<li><span>${esc(br(c.dia).slice(0,5))} · ${esc(c.hora)} · mat. ${esc(c.m)}</span><span class="pill">${esc(c.andar)}º andar</span></li>`).join('');}
 render();
 
@@ -117,7 +119,7 @@ function parse(txt){const s=String(txt||'');let m=s.match(/ck-([0-9A-Za-z]{1,12}
     return {m:String(p[1]).replace(/[^0-9A-Za-z]/g,'').slice(0,12),andar:Math.max(1,Math.min(6,parseInt(p[2],10)||1)),dia:p[3],hora:p[4],ts:+p[5]||0};
   return null}
 function guardar(c){const dup=hist.some(x=>x.ts===c.ts&&x.m===c.m);if(!dup){hist.unshift(c);save()}
-  $('tkWho').textContent='Matrícula '+c.m;$('tkA').textContent=c.andar+'º';$('tkD').textContent=br(c.dia).slice(0,5);$('tkH').textContent=c.hora;
+  $('tkWho').textContent='Matrícula '+c.m;$('tkA').textContent=c.andar+'º';$('tkD').textContent=br(c.dia).slice(0,5);$('tkH').textContent=c.hora;$('tkP').textContent='+'+dg(c)+' degraus';
   $('ticket').hidden=false;msg(dup?'Este comprovante já estava salvo.':'');render();$('ticket').scrollIntoView({behavior:'smooth',block:'center'})}
 function lido(txt){const c=parse(txt);if(!c)return msg('Este QR Code não é do Desafio Degrau a Degrau.',true);if(navigator.vibrate)navigator.vibrate(80);guardar(c)}
 
